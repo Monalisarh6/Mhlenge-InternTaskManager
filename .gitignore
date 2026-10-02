@@ -1,0 +1,14 @@
+# Visual Studio local files
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Secrets and local settings
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+.env
+*.pfx
+*.log
