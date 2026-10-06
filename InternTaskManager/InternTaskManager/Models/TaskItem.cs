@@ -1,11 +1,25 @@
-﻿namespace InternTaskManager.Models
+﻿
+using System.ComponentModel.DataAnnotations;
+namespace InternTaskManager.Models
 {
     public class TaskItem
     {
         public int Id { get; set; }
-        public string Tittle { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Please enter a title.")]
+        [StringLength(100, ErrorMessage = "The title cannot be longer than than 100 characters.")]
+        
+        public string Title { get; set; } = string.Empty;
+        [StringLength(500, ErrorMessage = "The description cannot be longer than 500 characters.")]
+        
         public string? Description { get; set; }
+
+        
         public DateTime DueDate { get; set; }
+        [Required(ErrorMessage = "Please choose a due date.")]
+        [Display(Name = "Due Date")]
+
+       
+
         public TaskItemStatus Status { get; set; } = TaskItemStatus.NotStarted;
         
     }
