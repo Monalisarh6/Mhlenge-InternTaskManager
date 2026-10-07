@@ -36,13 +36,13 @@ namespace InternTaskManager.Controllers
             return View(task);
         }
 
-        //GET tas(create)
+        //create form where user create tasks
         public IActionResult Create()
         {
             return View();
         }
 
-        //Post tasks
+        //Post tasks(answers to the POST Action)
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -75,6 +75,7 @@ namespace InternTaskManager.Controllers
             return View(task);
         }
 
+        //(answers to the POST Action)
         [HttpPost]
         [ValidateAntiForgeryToken]
         
@@ -89,17 +90,17 @@ namespace InternTaskManager.Controllers
             {
                 return View(task);
             }
-            _context.TaskItems.Add(task);
+            _context.TaskItems.Update(task);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
 
         public async Task<IActionResult> Delete(int id)
         { 
-            if(id == null)
+            /*if(id == null)
             {
                 return NotFound();
-            }
+            }*/
 
             var task = await _context.TaskItems.FirstOrDefaultAsync(t => t.Id == id);
 
@@ -110,6 +111,8 @@ namespace InternTaskManager.Controllers
             return View(task);
         }
 
+
+        //(answers to the POST Action)
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         
@@ -117,7 +120,7 @@ namespace InternTaskManager.Controllers
         {
             var task = await _context.TaskItems.FindAsync(id);
 
-            if (task == null)
+            if (task != null)
             {
                 _context.TaskItems.Remove(task);
                 await _context.SaveChangesAsync();
