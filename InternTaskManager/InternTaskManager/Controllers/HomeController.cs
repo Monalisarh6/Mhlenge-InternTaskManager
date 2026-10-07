@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace InternTaskManager.Controllers
 {
+
+    [ApiExplorerSettings(IgnoreApi = true)]
     public class HomeController : Controller
     {
         private readonly ILogger<HomeController> _logger;

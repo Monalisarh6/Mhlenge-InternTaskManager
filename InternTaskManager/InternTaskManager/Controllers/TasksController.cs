@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InternTaskManager.Controllers
 {
+    [ApiExplorerSettings(IgnoreApi = true)]
+   
     public class TasksController : Controller
     {
         private readonly ApplicationDbContext _context;
