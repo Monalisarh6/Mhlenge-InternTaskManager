@@ -1,22 +1,20 @@
 ﻿using Microsoft.AspNetCore.Identity;
 
-
 namespace InternTaskManager.Data
 {
-    public class DbSeeder
+    public static class DbSeeder
     {
         public const string AdminRole = "Admin";
-        public const string UserRole = "user";
+        public const string UserRole = "User";
 
         public static async Task SeedAsync(IServiceProvider services)
         {
             var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
-            var UserManager = services.GetRequiredService<UserManager<IdentityUser>>();
+            var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
             var config = services.GetRequiredService<IConfiguration>();
             var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
 
-            // Im creating the roles provided they do not exist yet
-
+            // Create the roles if they do not exist yet
             foreach (var role in new[] { AdminRole, UserRole })
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -24,19 +22,19 @@ namespace InternTaskManager.Data
                     await roleManager.CreateAsync(new IdentityRole(role));
                 }
             }
-            // reading the admin details from configurations
 
+            // Read the admin details from configuration (User Secrets)
             var email = config["SeedAdmin:Email"];
-            var password = config["password"];
+            var password = config["SeedAdmin:Password"];
 
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
             {
-                logger.LogWarning("SeedAdmin:Email or SeedAdmin:password is not set. No admin account was created");
+                logger.LogWarning("SeedAdmin:Email or SeedAdmin:Password is not set. No admin account was created.");
                 return;
             }
-            //creation of the admin user if it does not exist
 
-            var admin = await UserManager.FindByNameAsync(email);
+            // Create the admin user if it does not exist
+            var admin = await userManager.FindByNameAsync(email);
             if (admin == null)
             {
                 admin = new IdentityUser
@@ -46,22 +44,22 @@ namespace InternTaskManager.Data
                     EmailConfirmed = true
                 };
 
-                var result = await UserManager.CreateAsync(admin, password);
+                var result = await userManager.CreateAsync(admin, password);
                 if (!result.Succeeded)
                 {
                     foreach (var error in result.Errors)
                     {
                         logger.LogError("Could not create admin: {Error}", error.Description);
-
                     }
                     return;
                 }
             }
-            if (!await UserManager.IsInRoleAsync(admin, AdminRole))
+
+            // Make sure the admin has the Admin role
+            if (!await userManager.IsInRoleAsync(admin, AdminRole))
             {
-                await UserManager.AddToRoleAsync(admin, AdminRole);
+                await userManager.AddToRoleAsync(admin, AdminRole);
             }
         }
     }
 }
-
