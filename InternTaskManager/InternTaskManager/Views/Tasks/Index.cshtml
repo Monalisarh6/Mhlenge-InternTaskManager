@@ -2,47 +2,143 @@
 
 @{
     ViewData["Title"] = "Tasks";
+    var assignees = ViewBag.Assignees as Dictionary<string, string>;
+    var isAdmin = User.IsInRole("Admin");
+
+    var total = Model.Count();
+    var notStarted = Model.Count(t => t.Status == InternTaskManager.Models.TaskItemStatus.NotStarted);
+    var inProgress = Model.Count(t => t.Status == InternTaskManager.Models.TaskItemStatus.InProgress);
+    var completed = Model.Count(t => t.Status == InternTaskManager.Models.TaskItemStatus.Completed);
+
+    string StatusText(InternTaskManager.Models.TaskItemStatus s) => s switch
+    {
+        InternTaskManager.Models.TaskItemStatus.NotStarted => "Not Started",
+        InternTaskManager.Models.TaskItemStatus.InProgress => "In Progress",
+        _ => "Completed"
+    };
+
+    string StatusClass(InternTaskManager.Models.TaskItemStatus s) => s switch
+    {
+        InternTaskManager.Models.TaskItemStatus.NotStarted => "status-notstarted-badge",
+        InternTaskManager.Models.TaskItemStatus.InProgress => "status-inprogress-badge",
+        _ => "status-completed-badge"
+    };
 }
 
-<h1>Tasks</h1>
+<div class="page-header">
+    <div>
+        <h1>@(isAdmin ? "All tasks" : "My tasks")</h1>
+        <p class="page-subtitle">
+            @(isAdmin ? "Create, assign and track tasks for your interns." : "Tasks assigned to you. Update the status as you work.")
+        </p>
+    </div>
+    @if (isAdmin)
+    {
+        <a asp-action="Create" class="btn btn-primary">Create New Task</a>
+    }
+</div>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New Task</a>
-</p>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="app-card stat-card">
+            <span class="stat-label">Total</span>
+            <span class="stat-value">@total</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="app-card stat-card stat-notstarted">
+            <span class="stat-label">Not Started</span>
+            <span class="stat-value">@notStarted</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="app-card stat-card stat-inprogress">
+            <span class="stat-label">In Progress</span>
+            <span class="stat-value">@inProgress</span>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="app-card stat-card stat-completed">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value">@completed</span>
+        </div>
+    </div>
+</div>
 
-<table class="table">
-    <thead>
-        <tr>
-            <th>Title</th>
-            <th>Due Date</th>
-            <th>Status</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Title</td>
-                <td>@item.DueDate.ToString("yyyy-MM-dd")</td>
-                <td>
-                    <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
-                        <input type="hidden" name="id" value="@item.Id" />
-                        <select name="status" class="form-select form-select-sm">
-                            @foreach (var s in Enum.GetValues<InternTaskManager.Models.TaskItemStatus>())
+<div class="app-card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th class="col-title">Title</th>
+                    <th class="col-assigned">Assigned to</th>
+                    <th class="col-date">Due date</th>
+                    <th class="col-status">Status</th>
+                    <th class="col-actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="empty-state">No tasks to show yet.</td>
+                    </tr>
+                }
+
+                @foreach (var item in Model)
+                {
+                    var who = "Unassigned";
+                    if (item.AssignedToUserId != null && assignees != null
+                    && assignees.TryGetValue(item.AssignedToUserId, out var email))
+                    {
+                        who = email;
+                    }
+
+                    var overdue = item.DueDate.Date < DateTime.Today
+                    && item.Status != InternTaskManager.Models.TaskItemStatus.Completed;
+
+                    <tr>
+                        <td>
+                            <div class="fw-semibold">@item.Title</div>
+                            @if (!string.IsNullOrWhiteSpace(item.Description))
                             {
-                                <option value="@((int)s)" selected="@(s == item.Status)">@s</option>
+                                <div class="text-muted small text-clamp">@item.Description</div>
                             }
-                        </select>
-                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
-                    </form>
-                </td>
-                <td>
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                        </td>
+                        <td>@who</td>
+                        <td>
+                            <div>@item.DueDate.ToString("dd MMM yyyy")</div>
+                            @if (overdue)
+                            {
+                                <span class="status-badge overdue-badge mt-1">Overdue</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="status-badge @StatusClass(item.Status) mb-2">@StatusText(item.Status)</span>
+                            <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <select name="status" class="form-select form-select-sm">
+                                    @foreach (var s in Enum.GetValues<InternTaskManager.Models.TaskItemStatus>())
+                                    {
+                                        <option value="@((int)s)" selected="@(s == item.Status)">@StatusText(s)</option>
+                                    }
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                            </form>
+                        </td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id">Details</a>
+                            @if (isAdmin)
+                            {
+                                <span class="text-muted"> | </span>
+                                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a>
+                                <span class="text-muted"> | </span>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="text-danger">Delete</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

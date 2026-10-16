@@ -1,0 +1,44 @@
+﻿@model IEnumerable<InternTaskManager.Models.UserListItemViewModel>
+
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Users</h1>
+        <p class="page-subtitle">Create accounts for interns and administrators.</p>
+    </div>
+    <a asp-action="Create" class="btn btn-primary">Create New User</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="app-card">
+    <div class="table-responsive">
+        <table class="table table-modern">
+            <thead>
+                <tr>
+                    <th style="min-width: 320px;">Email</th>
+                    <th style="min-width: 160px;">Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.Email</td>
+                        <td>
+                            <span class="status-badge @(user.Role.Contains("Admin") ? "role-admin-badge" : "role-user-badge")">
+                                @user.Role
+                            </span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,8 +1,52 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+    ViewData["FullWidth"] = true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="hero">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-7">
+                <p class="hero-eyebrow">Task Management</p>
+                <h1>Plan the work, assign it and track progress in one place.</h1>
+                <p class="lead">
+                    InternTaskManager lets administrators assign tasks to interns, while every deadline and status stays visible to the people who need it.
+                </p>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Tasks" asp-action="Index" class="btn btn-light btn-lg">Go to tasks</a>
+                }
+                else
+                {
+                    <a asp-controller="Account" asp-action="Login" class="btn btn-light btn-lg">Log in</a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="app-card feature-card">
+                <div class="feature-number">1</div>
+                <h2 class="h5">Create and assign</h2>
+                <p class="text-muted mb-0">Administrators create tasks with a due date and assign each one to an intern.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="app-card feature-card">
+                <div class="feature-number">2</div>
+                <h2 class="h5">Track progress</h2>
+                <p class="text-muted mb-0">Every task shows its status: Not Started, In Progress or Completed.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="app-card feature-card">
+                <div class="feature-number">3</div>
+                <h2 class="h5">Secure access</h2>
+                <p class="text-muted mb-0">Interns see only their own tasks, and only administrators can manage tasks and users.</p>
+            </div>
+        </div>
+    </div>
+</section>
