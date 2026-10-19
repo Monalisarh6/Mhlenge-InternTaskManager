@@ -40,6 +40,16 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Users" asp-action="Index">Users</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="LeaveRequests" asp-action="Pending">Pending Leave</a>
+                            </li>
+                        }
+                        @if (User.IsInRole("User"))
+                        {
+                          
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="LeaveRequests" asp-action="MyRequests">My Leave</a>
+                            </li>
                         }
                     </ul>
 

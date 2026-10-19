@@ -1,0 +1,32 @@
+﻿@model IEnumerable<InternTaskManager.Models.LeaveRequest>
+
+<h2>Pending Leave Requests</h2>
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p>There are no pending requests.</p>
+}
+
+@foreach (var item in Model)
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5>@item.User?.UserName</h5>
+            <p>@item.StartDate.ToString("dd MMM yyyy") to @item.EndDate.ToString("dd MMM yyyy")</p>
+            <p>@item.Reason</p>
+
+            <form asp-action="Decide" method="post">
+                <input type="hidden" name="id" value="@item.Id" />
+                <input type="text" name="decisionReason" class="form-control mb-2"
+                       placeholder="Reason (required when rejecting)" />
+                <button type="submit" name="approve" value="true" class="btn btn-success">Approve</button>
+                <button type="submit" name="approve" value="false" class="btn btn-danger">Reject</button>
+            </form>
+        </div>
+    </div>
+}

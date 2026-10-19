@@ -1,0 +1,28 @@
+﻿@model IEnumerable<InternTaskManager.Models.LeaveRequest>
+
+<h2>My Leave Requests</h2>
+<a asp-action="Create" class="btn btn-primary mb-3">New Request</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>From</th>
+            <th>To</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Admin's reason</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.StartDate.ToString("dd MMM yyyy")</td>
+                <td>@item.EndDate.ToString("dd MMM yyyy")</td>
+                <td>@item.Reason</td>
+                <td>@item.Status</td>
+                <td>@item.DecisionReason</td>
+            </tr>
+        }
+    </tbody>
+</table>

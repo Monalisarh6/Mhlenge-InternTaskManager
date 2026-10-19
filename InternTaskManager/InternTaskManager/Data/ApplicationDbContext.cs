@@ -12,6 +12,7 @@ namespace InternTaskManager.Data
         {
         }
 
+        public DbSet<LeaveRequest> LeaveRequests { get; set; }
         public DbSet<TaskItem> TaskItems { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -23,6 +24,12 @@ namespace InternTaskManager.Data
                 .WithMany()
                 .HasForeignKey(t => t.AssignedToUserId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<LeaveRequest>()
+              .HasOne(l => l.User)
+             .WithMany()
+             .HasForeignKey(l => l.UserId)
+             .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
