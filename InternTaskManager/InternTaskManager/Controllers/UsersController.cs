@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InternTaskManager.Controllers
 {
+    
     [Authorize(Roles = DbSeeder.AdminRole)]
     [ApiExplorerSettings(IgnoreApi = true)]
     public class UsersController : Controller
@@ -111,6 +112,56 @@ namespace InternTaskManager.Controllers
         private static List<SelectListItem> BuildRoleList()
         {
             return AllowedRoles.Select(r => new SelectListItem(r, r)).ToList();
+        }
+
+        public async Task<IActionResult> Manage()
+        {
+            var users = await _userManager.GetUsersInRoleAsync("User");
+            var rows = new List<UserRowViewModel>();
+
+            foreach (var u in users.OrderBy(u => u.Email))
+            {
+                rows.Add(new UserRowViewModel
+                {
+                    Id = u.Id,
+                    Email = u.Email ?? "",
+                    IsActive = !await _userManager.IsLockedOutAsync(u)
+                });
+            }
+            return View(rows);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Deactivate(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null) return NotFound();
+
+            if (user.Id == _userManager.GetUserId(User) ||
+                await _userManager.IsInRoleAsync(user, "Admin"))
+            {
+                TempData["Error"] = "You cannot deactivate an admin account.";
+                return RedirectToAction(nameof(Manage));
+            }
+
+            await _userManager.SetLockoutEnabledAsync(user, true);
+            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            TempData["Message"] = $"{user.Email} has been deactivated.";
+            return RedirectToAction(nameof(Manage));
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Reactivate(string id)
+        {
+            var user = await _userManager.FindByIdAsync(id);
+            if (user == null) return NotFound();
+
+            await _userManager.SetLockoutEndDateAsync(user, null);
+
+            TempData["Message"] = $"{user.Email} has been reactivated.";
+            return RedirectToAction(nameof(Manage));
         }
     }
 }

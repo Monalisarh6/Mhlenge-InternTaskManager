@@ -36,6 +36,10 @@ builder.Services.AddSwaggerGen();
 
 
 var app = builder.Build();
+
+/*builder.Services.Configure<SecurityStampValidatorOptions>(o =>
+    o.ValidationInterval = TimeSpan.Zero);*/
+
 using (var scope = app.Services.CreateScope())
 {
     await DbSeeder.SeedAsync(scope.ServiceProvider);

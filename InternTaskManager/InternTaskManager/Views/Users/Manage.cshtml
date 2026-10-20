@@ -1,0 +1,54 @@
+﻿@model List<InternTaskManager.Models.UserRowViewModel>
+@{
+    ViewData["Title"] = "Manage Users";
+}
+
+<h2>Manage Users</h2>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">@TempData["Message"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<table class="table">
+    <thead>
+        <tr><th>Email</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var u in Model)
+        {
+            <tr>
+                <td>@u.Email</td>
+                <td>
+                    @if (u.IsActive)
+                    {
+                        <span class="badge bg-success">Active</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">Removed</span>
+                    }
+                </td>
+                <td>
+                    @if (u.IsActive)
+                    {
+                        <form asp-action="Deactivate" asp-route-id="@u.Id" method="post"
+                              onsubmit="return confirm('Remove this intern? They will no longer be able to log in.');">
+                            <button class="btn btn-sm btn-outline-danger">Remove</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Reactivate" asp-route-id="@u.Id" method="post">
+                            <button class="btn btn-sm btn-outline-primary">Restore</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

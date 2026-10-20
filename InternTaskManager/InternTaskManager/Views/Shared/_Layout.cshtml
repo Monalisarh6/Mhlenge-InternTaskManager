@@ -44,6 +44,13 @@
                                 <a class="nav-link" asp-controller="LeaveRequests" asp-action="Pending">Pending Leave</a>
                             </li>
                         }
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Users" asp-action="Manage">Manage Users</a>
+                            </li>
+                        }
+
                         @if (User.IsInRole("User"))
                         {
                           
