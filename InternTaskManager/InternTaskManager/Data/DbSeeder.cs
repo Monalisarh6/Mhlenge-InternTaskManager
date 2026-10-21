@@ -14,7 +14,7 @@ namespace InternTaskManager.Data
             var config = services.GetRequiredService<IConfiguration>();
             var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger("DbSeeder");
 
-            // Create the roles if they do not exist yet
+            // This is where i Create the roles if they do not exist yet
             foreach (var role in new[] { AdminRole, UserRole })
             {
                 if (!await roleManager.RoleExistsAsync(role))
@@ -23,7 +23,7 @@ namespace InternTaskManager.Data
                 }
             }
 
-            // Read the admin details from configuration (User Secrets)
+            // Read the admin details from configuration, the credintial created for the admin (User Secrets)
             var email = config["SeedAdmin:Email"];
             var password = config["SeedAdmin:Password"];
 
@@ -55,7 +55,7 @@ namespace InternTaskManager.Data
                 }
             }
 
-            // Make sure the admin has the Admin role
+            // here im making sure that the admin has the Admin role
             if (!await userManager.IsInRoleAsync(admin, AdminRole))
             {
                 await userManager.AddToRoleAsync(admin, AdminRole);

@@ -26,7 +26,7 @@ namespace InternTaskManager.Controllers
         private bool CanAccess(TaskItem task) =>
             IsAdmin || task.AssignedToUserId == _userManager.GetUserId(User);
 
-        // GET: /Tasks
+        //Tasks
         public async Task<IActionResult> Index()
         {
             var query = _context.TaskItems.AsQueryable();
@@ -43,7 +43,7 @@ namespace InternTaskManager.Controllers
             return View(tasks);
         }
 
-        // GET: /Tasks/Details/5
+        //Tasks/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -95,7 +95,7 @@ namespace InternTaskManager.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Tasks/Edit/5
+        // GET: /Tasks/Edit
         [Authorize(Roles = DbSeeder.AdminRole)]
         public async Task<IActionResult> Edit(int? id)
         {
@@ -115,7 +115,7 @@ namespace InternTaskManager.Controllers
             return View(task);
         }
 
-        // POST: /Tasks/Edit/5
+        // POST: /Tasks/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = DbSeeder.AdminRole)]
@@ -140,7 +140,7 @@ namespace InternTaskManager.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Tasks/Delete/5
+        // GET: /Tasks/Delete
         [Authorize(Roles = DbSeeder.AdminRole)]
         public async Task<IActionResult> Delete(int? id)
         {
@@ -159,7 +159,7 @@ namespace InternTaskManager.Controllers
             return View(task);
         }
 
-        // POST: /Tasks/Delete/5
+        // POST: /Tasks/Delete
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = DbSeeder.AdminRole)]
@@ -199,9 +199,9 @@ namespace InternTaskManager.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ---------- helpers ----------
+        
 
-        // The form can send any text, so check the assignee on the server.
+        // The form can send any text
         private async Task ValidateAssigneeAsync(TaskItem task)
         {
             if (string.IsNullOrEmpty(task.AssignedToUserId))
@@ -217,14 +217,14 @@ namespace InternTaskManager.Controllers
             }
         }
 
-        // Fills the "Assigned to" dropdown with users in the User role.
+        
         private async Task LoadAssignableUsersAsync(string? selectedId)
         {
             var users = await _userManager.GetUsersInRoleAsync(DbSeeder.UserRole);
             ViewBag.AssignableUsers = new SelectList(users.OrderBy(u => u.Email), "Id", "Email", selectedId);
         }
 
-        // Builds an id to email lookup so pages can show who a task belongs to.
+        
         private async Task LoadAssigneeNamesAsync(IEnumerable<TaskItem> tasks)
         {
             var ids = tasks
