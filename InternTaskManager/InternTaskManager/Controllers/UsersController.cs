@@ -43,7 +43,7 @@ namespace InternTaskManager.Controllers
             return View(model);
         }
 
-        // GET: /Users/Create
+        // GET(retrieve): /Users/Create
         [HttpGet]
         public IActionResult Create()
         {
@@ -56,7 +56,7 @@ namespace InternTaskManager.Controllers
             return View(model);
         }
 
-        // POST: /Users/Create
+        // POST(create): /Users/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CreateUserViewModel model)
