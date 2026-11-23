@@ -4,10 +4,10 @@
 
 namespace InternTaskManager.Migrations
 {
-    /// <inheritdoc />
+    
     public partial class AddTaskValidation : Migration
     {
-        /// <inheritdoc />
+        
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(
@@ -33,7 +33,7 @@ namespace InternTaskManager.Migrations
                 defaultValue: "");
         }
 
-        /// <inheritdoc />
+      
         protected override void Down(MigrationBuilder migrationBuilder)
         {
             migrationBuilder.DropColumn(

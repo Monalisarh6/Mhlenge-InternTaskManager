@@ -29,7 +29,7 @@ namespace InternTaskManager.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
+                    
                     b.Property<string>("AssignedToUserId")
                         .HasColumnType("nvarchar(450)");
 

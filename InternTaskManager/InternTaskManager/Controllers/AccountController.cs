@@ -19,7 +19,7 @@ namespace InternTaskManager.Controllers
             _userManager = userManager;
         }
 
-        //Account/Login
+        //so the user logs in here with their account
         [HttpGet]
         [AllowAnonymous]
         public IActionResult Login(string? returnUrl = null)
@@ -28,7 +28,7 @@ namespace InternTaskManager.Controllers
             return View();
         }
 
-        //Account/Login
+        
         [HttpPost]
         [AllowAnonymous]
         [ValidateAntiForgeryToken]
@@ -70,7 +70,7 @@ namespace InternTaskManager.Controllers
             return View(model);
         }
 
-        //Account/Logout
+        //Account/Logout 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Logout()
@@ -79,7 +79,7 @@ namespace InternTaskManager.Controllers
             return RedirectToAction("Login");
         }
 
-        //Account/AccessDenied
+        //Account/if Access is Denied
         [HttpGet]
         public IActionResult AccessDenied()
         {
