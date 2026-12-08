@@ -1,9 +1,11 @@
-﻿using System.Security.Claims;
-using InternTaskManager.Data;
+﻿using InternTaskManager.Data;
 using InternTaskManager.Models;
+using InternTaskManager.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace InternTaskManager.Controllers
 {
@@ -11,10 +13,13 @@ namespace InternTaskManager.Controllers
     public class LeaveRequestsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly LeaveService _leaveService;          
 
-        public LeaveRequestsController(ApplicationDbContext context)
+        
+        public LeaveRequestsController(ApplicationDbContext context, LeaveService leaveService)
         {
             _context = context;
+            _leaveService = leaveService;
         }
 
         // USER: see my own requests
@@ -22,6 +27,7 @@ namespace InternTaskManager.Controllers
         public async Task<IActionResult> MyRequests()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            //ViewBag.Balances = _leaveService.GetBalancesForUser(userId!, DateTime.Today.Year);
             var mine = await _context.LeaveRequests
                 .Where(l => l.UserId == userId)
                 .OrderByDescending(l => l.CreatedOn)
@@ -33,6 +39,7 @@ namespace InternTaskManager.Controllers
         [Authorize(Roles = DbSeeder.UserRole)]
         public IActionResult Create()
         {
+            LoadLeaveTypes();
             return View();
         }
 
@@ -40,26 +47,48 @@ namespace InternTaskManager.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         [Authorize(Roles = DbSeeder.UserRole)]
         public async Task<IActionResult> Create(
-            [Bind("StartDate,EndDate,Reason")] LeaveRequest request)
+            [Bind("LeaveTypeId,StartDate,EndDate,Reason")] LeaveRequest request)
         {
             ModelState.Remove(nameof(LeaveRequest.UserId));
             ModelState.Remove(nameof(LeaveRequest.User));
 
-            if (request.EndDate < request.StartDate)
-                ModelState.AddModelError(nameof(LeaveRequest.EndDate),
-                    "End date cannot be before the start date.");
+
+        
 
             if (!ModelState.IsValid)
+            {
+                LoadLeaveTypes();                       
                 return View(request);
+            }
 
-            request.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier)!;
+
+            // NEW: ask LeaveService if this request is allowed
+            LeaveCheckResult check = _leaveService.CheckRequest(
+                userId,
+                request.LeaveTypeId ?? 0,
+                request.StartDate,
+                request.EndDate);
+
+            if (!check.IsValid)
+            {
+                foreach (string error in check.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error);
+                }
+                LoadLeaveTypes();
+                return View(request);
+            }
+
+            request.WorkingDays = check.WorkingDays;    
+            request.UserId = userId;
             request.Status = LeaveStatus.Pending;
             request.CreatedOn = DateTime.UtcNow;
 
             _context.LeaveRequests.Add(request);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(MyRequests));
-        }
+        }   
 
         // ADMIN: list pending requests
         [Authorize(Roles = DbSeeder.AdminRole)]
@@ -97,6 +126,15 @@ namespace InternTaskManager.Controllers
 
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Pending));
+        }
+
+        // Fills the leave type dropdown
+        private void LoadLeaveTypes()
+        {
+            ViewBag.LeaveTypes = new SelectList(
+                _context.LeaveTypes.Where(t => t.IsActive).ToList(),
+                "Id",
+                "Name");
         }
     }
 }

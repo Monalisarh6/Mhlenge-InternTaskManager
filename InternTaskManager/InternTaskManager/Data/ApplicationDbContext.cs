@@ -14,6 +14,9 @@ namespace InternTaskManager.Data
 
         public DbSet<LeaveRequest> LeaveRequests { get; set; }
         public DbSet<TaskItem> TaskItems { get; set; }
+        public DbSet<LeaveType>LeaveTypes { get; set; }
+        public DbSet<LeaveBalance> LeaveBalances { get; set; }
+        public DbSet<PublicHoliday> PublicHolidays { get; set; }
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -30,6 +33,9 @@ namespace InternTaskManager.Data
              .WithMany()
              .HasForeignKey(l => l.UserId)
              .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<PublicHoliday>().HasIndex(h => h.Date).IsUnique();
+            builder.Entity<LeaveBalance>().HasIndex(b => new { b.UserId, b.LeaveTypeId, b.Year }).IsUnique();
         }
     }
 }

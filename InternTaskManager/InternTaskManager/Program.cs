@@ -1,10 +1,11 @@
 using InternTaskManager.Data;
-using Microsoft.EntityFrameworkCore;
+using InternTaskManager.Services;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(options =>
     {
@@ -33,6 +34,8 @@ builder.Services.ConfigureApplicationCookie(OptionsBuilderConfigurationExtension
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<LeaveService>();
+
 
 
 var app = builder.Build();
@@ -43,6 +46,11 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     await DbSeeder.SeedAsync(scope.ServiceProvider);
+}
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    LeaveSeedercs.Seed(db);
 }
 if (app.Environment.IsDevelopment())
 {

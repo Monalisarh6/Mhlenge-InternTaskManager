@@ -10,7 +10,7 @@ namespace InternTaskManager.Models
         public int Id { get; set; }
 
         [Required]
-        public string UserId { get; set; } = string.Empty;   // who requested it
+        public string UserId { get; set; } = string.Empty;   
         public IdentityUser? User { get; set; }
 
         [Required, DataType(DataType.Date)]
@@ -20,15 +20,26 @@ namespace InternTaskManager.Models
         public DateTime EndDate { get; set; }
 
         [Required, StringLength(500)]
-        public string Reason { get; set; } = string.Empty;   // why they want leave
+        public string Reason { get; set; } = string.Empty;   
 
         public LeaveStatus Status { get; set; } = LeaveStatus.Pending;
 
         [StringLength(500)]
-        public string? DecisionReason { get; set; }          // admin's reason
+        public string? DecisionReason { get; set; }          
         public string? DecidedByUserId { get; set; }
         public DateTime? DecidedOn { get; set; }
 
+        public int? LeaveTypeId { get; set; }
+        public LeaveType? LeaveType { get; set; }
+
+        public int WorkingDays { get; set; }
+
         public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
+
+       /* [StringLength(260)]
+        public string? AttachmentFileName { get; set; }
+
+        [StringLength(100)]
+        public string? AttachmentGeneratedName { get; set; }*/
     }
 }

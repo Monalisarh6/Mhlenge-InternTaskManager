@@ -13,6 +13,40 @@
             <th>Admin's reason</th>
         </tr>
     </thead>
+
+    @{
+        var balances = ViewBag.Balances as List<InternTaskManager.Models.LeaveBalance>;
+    }
+
+   @*  @if (balances != null)
+    {
+        <h4>My leave balance for @DateTime.Today.Year</h4>
+        <table class="table table-sm w-auto">
+            <thead>
+                <tr>
+                    <th>Leave type</th>
+                    <th>Entitled</th>
+                    <th>Used</th>
+                    <th>Pending</th>
+                    <th>Remaining</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var b in balances)
+                {
+                    <tr>
+                        <td>@b.LeaveType?.Name</td>
+                        <td>@b.EntitledDays</td>
+                        <td>@b.UsedDays</td>
+                        <td>@b.PendingDays</td>
+                        <td><strong>@b.RemainingDays</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    *@
+
     <tbody>
         @foreach (var item in Model)
         {
@@ -23,6 +57,7 @@
                 <td>@item.Status</td>
                 <td>@item.DecisionReason</td>
             </tr>
+
         }
     </tbody>
 </table>
