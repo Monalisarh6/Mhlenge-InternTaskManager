@@ -1,4 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace InternTaskManager.Models
 {
@@ -15,13 +17,14 @@ namespace InternTaskManager.Models
         Approved,
         Rejected
     }
-    public class LeaveRequest
+    public class LeaveRequest : IValidatableObject
     {
         public int Id { get; set; }
 
         [Display(Name = "Employee")]
         public int EmployeeId { get; set; }
 
+        [JsonIgnore]
         public Employee? Employee { get; set; }
 
         [Required, DataType(DataType.Date)]
@@ -42,5 +45,15 @@ namespace InternTaskManager.Models
         public string Reason { get; set; } = string.Empty;
 
         public LeaveStatus Status { get; set; } = LeaveStatus.Pending;
+
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            if(EndDate < StartDate)
+            {
+                yield return new ValidationResult(
+                    "End Date cannot be ealier than start Date",
+                    new[] { nameof(EndDate) });
+            }
+        }
     }
 }

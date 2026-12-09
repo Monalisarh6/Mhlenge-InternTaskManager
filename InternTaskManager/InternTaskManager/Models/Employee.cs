@@ -1,10 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.Text.Json.Serialization;
+using System.ComponentModel.DataAnnotations;
 
 namespace InternTaskManager.Models
 {
     public class Employee
     {
-        public int ID { get; set; }
+        public int Id { get; set; }
 
         [Required, StringLength(20)]
         [Display(Name = "Employee Number")]
@@ -26,6 +27,7 @@ namespace InternTaskManager.Models
         [Required, EmailAddress, StringLength(100)]
         public string Email { get; set; } = string.Empty;
 
+        [JsonIgnore]
         public List<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
 
         public string FullName
