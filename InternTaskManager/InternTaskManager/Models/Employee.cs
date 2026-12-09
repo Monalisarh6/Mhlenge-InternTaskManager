@@ -1,0 +1,36 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace InternTaskManager.Models
+{
+    public class Employee
+    {
+        public int ID { get; set; }
+
+        [Required, StringLength(20)]
+        [Display(Name = "Employee Number")]
+        public string EmployeeNumber { get; set; } = string.Empty;
+
+
+        [Required, StringLength(50)]
+        [Display(Name = "First Name")]
+        public string FirstName { get; set; } = string.Empty;
+
+        [Required, StringLength(50)]
+        [Display(Name = "Last Name")]
+        public string LastName { get; set; } = string.Empty;
+
+        [Required, StringLength(50)]
+        public string Department {  get; set; } = string.Empty;
+
+
+        [Required, EmailAddress, StringLength(100)]
+        public string Email { get; set; } = string.Empty;
+
+        public List<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
+
+        public string FullName
+        {
+            get { return FirstName + " " + LastName; }
+        }
+    }
+}
