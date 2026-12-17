@@ -1,0 +1,131 @@
+@model IEnumerable<InternTaskManager.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Leave Requests";
+}
+
+<h1>Leave Requests</h1>
+
+<form asp-action="Index" method="get">
+    <div class="form-group">
+        <label>Filter by Status:</label>
+
+        <select name="status" class="form-control">
+            <option value="">All Requests</option>
+
+            <option value="Pending"
+                    selected="@(ViewData["CurrentStatus"]?.ToString() == "Pending")">
+                Pending
+            </option>
+
+            <option value="Approved"
+                    selected="@(ViewData["CurrentStatus"]?.ToString() == "Approved")">
+                Approved
+            </option>
+
+            <option value="Rejected"
+                    selected="@(ViewData["CurrentStatus"]?.ToString() == "Rejected")">
+                Rejected
+            </option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-secondary">Clear</a>
+    </div>
+</form>
+
+<br />
+
+<p>
+    <a asp-action="Create">Apply for Leave</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            @if (User.IsInRole("Admin"))
+            {
+                <th>Employee</th>
+            }
+
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Leave Type</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                @if (User.IsInRole("Admin"))
+                {
+                    <td>@item.Employee?.FullName</td>
+                }
+
+                <td>@item.StartDate.ToString("yyyy/MM/dd")</td>
+                <td>@item.EndDate.ToString("yyyy/MM/dd")</td>
+                <td>@item.LeaveType</td>
+                <td>@item.Reason</td>
+                <td>
+                    @if (item.Status == LeaveStatus.Pending)
+                    {
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                    else if (item.Status == LeaveStatus.Approved)
+                    {
+                        <span class="badge bg-success">Approved</span>
+                    }
+                    else if (item.Status == LeaveStatus.Rejected)
+                    {
+                        <span class="badge bg-danger">Rejected</span>
+                    }
+                </td>
+
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id">Details</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <span> | </span>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id">Edit</a>
+
+                        <span> | </span>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.Id">Delete</a>
+
+                        @if (item.Status == LeaveStatus.Pending)
+                        {
+                            <div class="mt-2">
+                                <form asp-action="Approve"
+                                      asp-route-id="@item.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Approve
+                                    </button>
+                                </form>
+
+                                <form asp-action="Reject"
+                                      asp-route-id="@item.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Reject
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -6,9 +6,12 @@
 
 <h1>Tasks</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">Create New Task</a>
-</p>
+@if (User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Create New Task</a>
+    </p>
+}
 
 <table class="table">
     <thead>
