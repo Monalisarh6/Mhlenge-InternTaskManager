@@ -1,19 +1,37 @@
 
+using InternTaskManager.Data;
+using InternTaskManager.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using InternTaskManager.Models;
-using InternTaskManager.Data;
 
+
+
+
+
+
+
+[Authorize(Roles = "Admin")]
 public class EmployeesController : Controller
 {
     private readonly ApplicationDbContext _context;
+    private readonly UserManager<IdentityUser> _userManager;
 
-    public EmployeesController(ApplicationDbContext context)
+    public EmployeesController(ApplicationDbContext context, UserManager<IdentityUser> userManager)
     {
         _context = context;
+        _userManager = userManager;
     }
+    /*public class EmployeesController : Controller
+    {
+        private readonly ApplicationDbContext _context;
 
-    // GET: EMPLOYEES
+        public EmployeesController(ApplicationDbContext context)
+        {
+            _context = context;
+        }*/
+    // GET employees and search
     public async Task<IActionResult> Index(string searchString)
     {
         var employees = _context.Employees.AsQueryable();
@@ -33,7 +51,7 @@ public class EmployeesController : Controller
 
         return View(await employees.ToListAsync());
     }
-    // GET: EMPLOYEES/Details/5
+    // GET: EMPLOYEES
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
@@ -51,15 +69,13 @@ public class EmployeesController : Controller
         return View(employee);
     }
 
-    // GET: EMPLOYEES/Create
+   
     public IActionResult Create()
     {
-        return View();
+        return View(new RegisterViewModel());
     }
 
     // POST: EMPLOYEES/Create
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
     /*[HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("ID,EmployeeNumber,FirstName,LastName,Department,Email,LeaveRequests,FullName")] Employee employee)
@@ -72,34 +88,65 @@ public class EmployeesController : Controller
         }
         return View(employee);
     }*/
-   [HttpPost]
+
+    [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(Employee employee)
+    public async Task<IActionResult> Create(RegisterViewModel model)
     {
-        // Check whether the email already exists
-        bool emailExists = await _context.Employees
-            .AnyAsync(e => e.Email == employee.Email);
+        if (await _context.Employees.AnyAsync(e => e.Email == model.Email))
+            ModelState.AddModelError(nameof(model.Email), "An employee with this email already exists.");
 
-        if (emailExists)
+        if (await _context.Employees.AnyAsync(e => e.EmployeeNumber == model.EmployeeNumber))
+            ModelState.AddModelError(nameof(model.EmployeeNumber), "This employee number is already in use.");
+
+        if (!ModelState.IsValid)
+            return View(model);
+
+        // Both the login account and the employee are saved, or neither is
+        using var transaction = await _context.Database.BeginTransactionAsync();
+
+        var user = new IdentityUser
         {
-            ModelState.AddModelError(
-                nameof(Employee.Email),
-                "An employee with this email address already exists."
-            );
+            UserName = model.Email,
+            Email = model.Email,
+            EmailConfirmed = true
+        };
+
+        var result = await _userManager.CreateAsync(user, model.Password);
+        if (!result.Succeeded)
+        {
+            foreach (var error in result.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+            return View(model);
         }
 
-        if (ModelState.IsValid)
+        var roleResult = await _userManager.AddToRoleAsync(user, "User");
+        if (!roleResult.Succeeded)
         {
-            _context.Add(employee);
-            await _context.SaveChangesAsync();
-
-            return RedirectToAction(nameof(Index));
+            foreach (var error in roleResult.Errors)
+                ModelState.AddModelError(string.Empty, error.Description);
+            return View(model);
         }
 
-        return View(employee);
-    } 
+        var employee = new Employee
+        {
+            EmployeeNumber = model.EmployeeNumber,
+            FirstName = model.FirstName,
+            LastName = model.LastName,
+            Department = model.Department,
+            Email = model.Email,
+            IdentityUserId = user.Id
+        };
 
-    // GET: EMPLOYEES/Edit/5
+        _context.Employees.Add(employee);
+        await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        TempData["Success"] = $"{employee.FullName} was created and can now log in.";
+        return RedirectToAction(nameof(Index));
+    }
+
+
     public async Task<IActionResult> Edit(int? id)
     {
         if (id == null)
@@ -115,12 +162,11 @@ public class EmployeesController : Controller
         return View(employee);
     }
 
-    // POST: EMPLOYEES/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+   
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ID,EmployeeNumber,FirstName,LastName,Department,Email,LeaveRequests,FullName")] Employee employee)
+    
+    public async Task<IActionResult> Edit(int id, Employee employee)
     {
         if (id != employee.Id)
         {
@@ -131,26 +177,37 @@ public class EmployeesController : Controller
         {
             try
             {
-                _context.Update(employee);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!EmployeeExists(employee.Id))
+                var existingEmployee = await _context.Employees.FindAsync(id);
+
+                if (existingEmployee == null)
                 {
                     return NotFound();
                 }
-                else
-                {
-                    throw;
-                }
+
+                existingEmployee.EmployeeNumber = employee.EmployeeNumber;
+                existingEmployee.FirstName = employee.FirstName;
+                existingEmployee.LastName = employee.LastName;
+                existingEmployee.Department = employee.Department;
+                existingEmployee.Email = employee.Email;
+
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction(nameof(Index));
             }
-            return RedirectToAction(nameof(Index));
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!EmployeeExists(id))
+                {
+                    return NotFound();
+                }
+
+                throw;
+            }
         }
+
         return View(employee);
     }
-
-    // GET: EMPLOYEES/Delete/5
+    // GET: EMPLOYEES/Delete
     public async Task<IActionResult> Delete(int? id)
     {
         if (id == null)
@@ -168,7 +225,7 @@ public class EmployeesController : Controller
         return View(employee);
     }
 
-    // POST: EMPLOYEES/Delete/5
+    // POST: EMPLOYEES/Delete
     [HttpPost, ActionName("Delete")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int? id)

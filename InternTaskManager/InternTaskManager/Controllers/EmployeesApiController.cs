@@ -17,7 +17,7 @@ namespace InternTaskManager.Controllers
             _context = context;
         }
 
-        //GET Employees
+        
         [HttpGet]
         public async Task<IActionResult> GetEmployees()
         {
@@ -37,7 +37,7 @@ namespace InternTaskManager.Controllers
             return Ok(employee);
         }
 
-        //POST/CREATE employee
+        
 
         [HttpPost]
         public async Task<IActionResult> CreateEmployee(Employee employee)

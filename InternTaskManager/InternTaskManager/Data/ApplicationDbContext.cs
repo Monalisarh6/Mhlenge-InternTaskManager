@@ -45,6 +45,18 @@ namespace InternTaskManager.Data
                 .HasConversion<string>()
                 .HasMaxLength(20);
 
+            builder.Entity<Employee>()
+              .HasOne<IdentityUser>()
+              .WithMany()
+              .HasForeignKey(e => e.IdentityUserId)
+              .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<TaskItem>()
+              .HasOne(t => t.Employee)
+              .WithMany()
+              .HasForeignKey(t => t.EmployeeId)
+              .OnDelete(DeleteBehavior.Restrict);
+
         }
     }
 }

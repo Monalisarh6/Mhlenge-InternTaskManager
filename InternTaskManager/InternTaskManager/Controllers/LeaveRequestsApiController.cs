@@ -17,7 +17,7 @@ namespace InternTaskManager.Controllers
             _context = context;
         }
 
-        //Get Leave request
+        
         [HttpGet]
         public async Task<IActionResult> GetLeaveRequests()
         {

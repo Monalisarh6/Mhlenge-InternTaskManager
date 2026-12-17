@@ -11,6 +11,7 @@ namespace InternTaskManager.Models
         [Display(Name = "Employee Number")]
         public string EmployeeNumber { get; set; } = string.Empty;
 
+        public string? IdentityUserId { get; set; }
 
         [Required, StringLength(50)]
         [Display(Name = "First Name")]
@@ -29,6 +30,19 @@ namespace InternTaskManager.Models
 
         [JsonIgnore]
         public List<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
+
+
+        //im testing something
+        /*[Required]
+        [DataType(DataType.Password)]
+        public string Password { get; set; } = string.Empty;
+
+        [Required]
+        [DataType(DataType.Password)]
+        [Compare("Password", ErrorMessage = "Passwords do not match.")]
+        public string ConfirmPassword { get; set; } = string.Empty;
+       //end*/
+
 
         public string FullName
         {

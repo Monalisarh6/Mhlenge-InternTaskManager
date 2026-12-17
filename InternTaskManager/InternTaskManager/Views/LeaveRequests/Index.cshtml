@@ -1,10 +1,10 @@
 @model IEnumerable<InternTaskManager.Models.LeaveRequest>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Leave Requests";
 }
 
-<h1>Index</h1>
+<h1>Leave Requests</h1>
 
 <form asp-action="Index" method="get">
     <div class="form-group">
@@ -37,80 +37,95 @@
 <br />
 
 <p>
-    <a asp-action="Create">Create New</a>
+    <a asp-action="Create">Apply for Leave</a>
 </p>
+
 <table class="table">
     <thead>
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.EmployeeId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Employee)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.StartDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.EndDate)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.LeaveType)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Reason)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Status)
-            </th>
-            <th></th>
+            @if (User.IsInRole("Admin"))
+            {
+                <th>Employee</th>
+            }
+
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Leave Type</th>
+            <th>Reason</th>
+            <th>Status</th>
+            <th>Actions</th>
         </tr>
     </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(model => item.EmployeeId)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Employee)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.StartDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.EndDate)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.LeaveType)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Reason)
-            </td>
-            <td>
-                @Html.DisplayFor(model => item.Status)
-            </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
 
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                @if (User.IsInRole("Admin"))
+                {
+                    <td>@item.Employee?.FullName</td>
+                }
+
+                <td>@item.StartDate.ToString("yyyy/MM/dd")</td>
+                <td>@item.EndDate.ToString("yyyy/MM/dd")</td>
+                <td>@item.LeaveType</td>
+                <td>@item.Reason</td>
+                <td>
                     @if (item.Status == LeaveStatus.Pending)
                     {
-                        <form asp-action="Approve" asp-route-id="@item.Id" method="post">
-                            <button type="submit" class="btn btn-success btn-sm">
-                                Approve
-                            </button>
-                        </form>
-
-                        <form asp-action="Reject" asp-route-id="@item.Id" method="post">
-                            <button type="submit" class="btn btn-danger btn-sm">
-                                Reject
-                            </button>
-                        </form>
+                        <span class="badge bg-warning text-dark">Pending</span>
+                    }
+                    else if (item.Status == LeaveStatus.Approved)
+                    {
+                        <span class="badge bg-success">Approved</span>
+                    }
+                    else if (item.Status == LeaveStatus.Rejected)
+                    {
+                        <span class="badge bg-danger">Rejected</span>
                     }
                 </td>
-        </tr>
-}
+
+                <td>
+                    <a asp-action="Details"
+                       asp-route-id="@item.Id">Details</a>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <span> | </span>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@item.Id">Edit</a>
+
+                        <span> | </span>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.Id">Delete</a>
+
+                        @if (item.Status == LeaveStatus.Pending)
+                        {
+                            <div class="mt-2">
+                                <form asp-action="Approve"
+                                      asp-route-id="@item.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Approve
+                                    </button>
+                                </form>
+
+                                <form asp-action="Reject"
+                                      asp-route-id="@item.Id"
+                                      method="post">
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Reject
+                                    </button>
+                                </form>
+                            </div>
+                        }
+                    }
+                </td>
+            </tr>
+        }
     </tbody>
 </table>

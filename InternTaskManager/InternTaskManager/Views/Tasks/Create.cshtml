@@ -8,7 +8,9 @@
 
 <div class="row">
     <div class="col-md-5">
+
         <form asp-action="Create" method="post">
+
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
             <div class="mb-3">
@@ -19,27 +21,45 @@
 
             <div class="mb-3">
                 <label asp-for="Description" class="form-label"></label>
-                <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="3"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
                 <label asp-for="DueDate" class="form-label"></label>
-                <input asp-for="DueDate" class="form-control" />
+                <input asp-for="DueDate" type="date" class="form-control" />
                 <span asp-validation-for="DueDate" class="text-danger"></span>
             </div>
 
             <div class="mb-3">
-                <label asp-for="Status" class="form-label"></label>
-                <select asp-for="Status"
-                        asp-items="Html.GetEnumSelectList<InternTaskManager.Models.TaskItemStatus>()"
-                        class="form-select"></select>
-                <span asp-validation-for="Status" class="text-danger"></span>
+                <label asp-for="EmployeeId" class="form-label">
+                    Assign to Employee
+                </label>
+
+                <select asp-for="EmployeeId"
+                        asp-items="ViewBag.Employees"
+                        class="form-select">
+
+                    <option value="">-- Select Employee --</option>
+
+                </select>
+
+                <span asp-validation-for="EmployeeId"
+                      class="text-danger"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary">Save</button>
-            <a asp-action="Index" class="btn btn-secondary">Back to list</a>
+            <button type="submit" class="btn btn-primary">
+                Assign Task
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Back to list
+            </a>
+
         </form>
+
     </div>
 </div>
 
